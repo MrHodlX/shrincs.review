@@ -45,6 +45,13 @@ describe("rounding and splits (§9.1)", () => {
     expect(splitHalfEven(1000, [0.7, 0.3])).toEqual([700, 300]);
     expect(splitHalfEven(5, [1, 1])).toEqual([3, 2]);
   });
+  it("never gives a zero-weight part a non-zero amount or flips a part's sign (#44210)", () => {
+    expect(splitHalfEven(800, [1 / 3, 1 / 3, 1 / 3, 0])).toEqual([266, 267, 267, 0]);
+    expect(splitHalfEven(15, [0.5, 0.5, 0])).toEqual([7, 8, 0]);
+    expect(splitHalfEven(1000, [1 / 3, 1 / 3, 1 / 3, 0])).toEqual([334, 333, 333, 0]);
+    // Penalty direction: a zero-weight part was charged -1 cp. `+ 0` folds the zero-weight -0 into 0.
+    expect(splitHalfEven(-100, [1, 1, 1, 0]).map((c) => c + 0)).toEqual([-34, -33, -33, 0]);
+  });
 });
 
 describe("finding points (§9.2)", () => {
