@@ -97,6 +97,8 @@ pub fn round_half_even(x: f64) -> f64 {
 /// Split an integer total by weights. Each share is rounded half-even; any residue from rounding is then
 /// assigned ±1 centipoint at a time by largest remainder (ties: earlier index), so the parts always sum
 /// exactly to the total (REQ-906: a split never raises the total). ADR-1004.
+/// A zero weight always gets 0, and the residue never pushes a part across zero to the other side of the
+/// total's sign, so a zero-share co-author is never charged a stray -1 cp (#44210).
 pub fn split_half_even(total: f64, weights: &[f64]) -> Vec<f64> {
     let sum: f64 = weights.iter().sum();
     if sum <= 0.0 {
@@ -106,14 +108,20 @@ pub fn split_half_even(total: f64, weights: &[f64]) -> Vec<f64> {
     let mut parts: Vec<f64> = raw.iter().map(|r| round_half_even(*r)).collect();
     let mut diff = total - parts.iter().sum::<f64>();
     let rem = |i: usize| raw[i] - raw[i].floor();
-    let mut order: Vec<usize> = (0..raw.len()).collect();
+    let mut order: Vec<usize> = (0..raw.len()).filter(|i| weights[*i] > 0.0).collect();
     order.sort_by(|a, b| if diff > 0.0 { rem(*b).total_cmp(&rem(*a)) } else { rem(*a).total_cmp(&rem(*b)) }.then(a.cmp(b)));
+    // `Math.sign(total)`: 0 for a zero total (f64::signum would give ±1).
+    let sign = if total > 0.0 { 1.0 } else if total < 0.0 { -1.0 } else { 0.0 };
     for i in order.iter().chain(&order) {
         if diff == 0.0 {
             break;
         }
         let step = if diff > 0.0 { 1.0 } else { -1.0 };
-        parts[*i] += step;
+        let next = parts[*i] + step;
+        if next * sign < 0.0 {
+            continue;
+        }
+        parts[*i] = next;
         diff -= step;
     }
     parts
@@ -1179,6 +1187,16 @@ mod tests {
         assert_eq!(split_half_even(100.0, &[1.0, 1.0, 1.0]), [34.0, 33.0, 33.0]);
         assert_eq!(split_half_even(5.0, &[1.0, 1.0]), [3.0, 2.0]);
         assert_eq!(split_half_even(5.0, &[0.0, 0.0]), [0.0, 0.0]);
+    }
+
+    #[test]
+    fn splitting_never_charges_a_zero_weight_part() {
+        // #44210: a zero-weight part never gets a non-zero amount, and no part crosses zero against the total's sign.
+        assert_eq!(split_half_even(800.0, &[1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0, 0.0]), [266.0, 267.0, 267.0, 0.0]);
+        assert_eq!(split_half_even(15.0, &[0.5, 0.5, 0.0]), [7.0, 8.0, 0.0]);
+        assert_eq!(split_half_even(1000.0, &[1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0, 0.0]), [334.0, 333.0, 333.0, 0.0]);
+        // Penalty direction; the zero-weight part is -0.0, which equals 0.0.
+        assert_eq!(split_half_even(-100.0, &[1.0, 1.0, 1.0, 0.0]), [-34.0, -33.0, -33.0, 0.0]);
     }
 
     #[test]

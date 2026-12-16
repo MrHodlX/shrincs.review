@@ -68,6 +68,8 @@ export function roundHalfEven(x: number): number {
  * Split an integer total by weights. Each share is rounded half-even; any residue from rounding is then
  * assigned ±1 centipoint at a time by largest remainder (ties: earlier index), so the parts always sum
  * exactly to the total (REQ-906: a split never raises the total). ADR-1004.
+ * A zero weight always gets 0, and the residue never pushes a part across zero to the other side of the
+ * total's sign, so a zero-share co-author is never charged a stray -1 cp (#44210).
  */
 export function splitHalfEven(total: number, weights: number[]): number[] {
   const sum = weights.reduce((a, b) => a + b, 0);
@@ -75,11 +77,17 @@ export function splitHalfEven(total: number, weights: number[]): number[] {
   const raw = weights.map((w) => (total * w) / sum);
   const parts = raw.map(roundHalfEven);
   let diff = total - parts.reduce((a, b) => a + b, 0);
-  const order = raw.map((r, i) => ({ i, rem: r - Math.floor(r) })).sort((a, b) => (diff > 0 ? b.rem - a.rem : a.rem - b.rem) || a.i - b.i);
+  const order = raw
+    .map((r, i) => ({ i, rem: r - Math.floor(r) }))
+    .filter(({ i }) => (weights[i] ?? 0) > 0)
+    .sort((a, b) => (diff > 0 ? b.rem - a.rem : a.rem - b.rem) || a.i - b.i);
+  const sign = Math.sign(total);
   for (let k = 0; diff !== 0 && k < order.length * 2; k++) {
     const idx = order[k % order.length]?.i ?? 0;
     const step = diff > 0 ? 1 : -1;
-    parts[idx] = (parts[idx] ?? 0) + step;
+    const next = (parts[idx] ?? 0) + step;
+    if (next * sign < 0) continue;
+    parts[idx] = next;
     diff -= step;
   }
   return parts;
