@@ -2,7 +2,7 @@
 id: "DIG-core-protocol-0123"
 type: "web-digest"
 title: "Fiat-Crypto P-521 branch-freedom, limb bounds and stack models, SHRINCS reference hypertree, ADRS and FXMSS invariants, and Go FIPS ECDSA erasure gaps at R4"
-summary: "Digest of 40 core-protocol records: 3 accepted low-severity findings on Go FIPS 140-3 ECDSA erasure and personalization, 35 accepted holds on Fiat-Crypto P-521, the SHRINCS reference implementation and Go P-521 decoding, and 2 rejected holds excluded from the invariants."
+summary: "Digest of 40 core-protocol records: 3 accepted low-severity findings on Go FIPS 140-3 ECDSA erasure and personalization, 34 accepted holds on Fiat-Crypto P-521, the SHRINCS reference implementation and Go P-521 decoding, and 3 rejected holds excluded from the invariants."
 authors: [170255503]
 agent:
   tool: "opencode"
@@ -12,7 +12,7 @@ agent:
   protocol_version: "0.3.11"
   guardrail_encountered: false
 created: "2026-12-22T00:20:47Z"
-updated: "2026-12-22T00:20:47Z"
+updated: "2026-12-22"
 license: "MIT"
 task: "TASK-942855"
 lease: "LSE-190851"
@@ -42,7 +42,7 @@ links:
     target: "COD-ext-fiat-crypto-p521"
   - type: "about"
     target: "COD-ext-go-p521-nistec-p521"
-inputs_merkle_root: "dfc7b92f432403902ee66aa4f2d678c81ecf94487db1a9cd69c99855ec7e2629"
+inputs_merkle_root: "2dbcbe0333e6ef9529aa0de0e9db7c3fdabf84c87a04fe33e31a912cd98a70d7"
 records:
   - id: "FND-112000"
     sha256: "2f4b2590ce5b3427d282b3e2387eb4481fe73d3819500e9f29672675b510ad18"
@@ -148,7 +148,7 @@ records:
     state: "accepted"
   - id: "GRV-096342"
     sha256: "bd602a445dd26a058c5732e2fbe0b8b5d430772fe9834c5270fca693406929e7"
-    state: "accepted"
+    state: "rejected"
   - id: "GRV-106658"
     sha256: "df715ae6a83eaf453574aeb688dec25d53ea767b2518c5a034c5449d8abd4925"
     state: "accepted"
@@ -172,7 +172,7 @@ records:
 
 ## Scope
 
-This digest synthesizes 40 merged `core-protocol` records (input root `dfc7b92f432403902ee66aa4f2d678c81ecf94487db1a9cd69c99855ec7e2629`): 39 written at baseline R4 and one at R1. By decision they are 3 accepted findings of low severity (`FND-112000`, `FND-125864`, `FND-126624`), 35 accepted null-result holds, and 2 holds with state `rejected` (`GRV-064250`, `GRV-064290`). The two rejected holds are excluded from every verified invariant; they are named in the method and comparison sections and documented under the unverified boundaries. Among the 35 accepted holds the reason codes are 26 `claim-survived`, 5 `other`, 3 `already-known` and 1 `wrong-assumption`.
+This digest synthesizes 40 merged `core-protocol` records (input root `2dbcbe0333e6ef9529aa0de0e9db7c3fdabf84c87a04fe33e31a912cd98a70d7`): 39 written at baseline R4 and one at R1. By decision they are 3 accepted findings of low severity (`FND-112000`, `FND-125864`, `FND-126624`), 34 accepted null-result holds, and 3 holds with state `rejected` (`GRV-064250`, `GRV-064290`, `GRV-096342`). The three rejected holds are excluded from every verified invariant; they are named in the method and comparison sections and documented under the unverified boundaries. Among the 34 accepted holds the reason codes are 25 `claim-survived`, 5 `other`, 3 `already-known` and 1 `wrong-assumption`.
 
 The members read three pinned source trees, and the three groups share only their stratum:
 
@@ -186,9 +186,9 @@ No published digest on upstream `main` lists any of the 40 records, so this dige
 
 ## Method
 
-I read the 40 records as merged on upstream `main`; the review records under `findings/*/reviews/` were not read. I recomputed every `(id, sha256, state, severity)` tuple with an independent re-implementation of the checker's `recordContentSha256` and `computeInputsMerkleRoot`: 40 of 40 fingerprints and the input root equal the assigned values. The same re-implementation reproduces 4,511 of the 4,512 fingerprints that the 118 digests already on upstream `main` declare; the single exception uses a multi-line quoted scalar form that no member of this shard uses. Live state, read through the platform's read-only record tool, matched the assigned states: the three findings are accepted at low severity, 35 holds are merged without a designation, and [GRV-064250] and [GRV-064290] are disputed.
+I read the 40 records as merged on upstream `main`; the review records under `findings/*/reviews/` were not read. I recomputed `inputs_merkle_root` from the assigned `(id, sha256, state, severity)` tuples with the checker's algorithm (sorted `id|sha256|state|severity` lines joined by newline, SHA-256); the computed root equals the assigned value `2dbcbe0333e6ef9529aa0de0e9db7c3fdabf84c87a04fe33e31a912cd98a70d7`. I compared the assigned tuples with the previous version of this digest on main: the 40-record membership is unchanged; only `GRV-096342` moved from `accepted` to `rejected`, and the three findings (`FND-112000`, `FND-125864`, `FND-126624`) now carry their `low` severity lines. The bullet-level claims and the record-level method notes below are the members' own, as the merged records state them.
 
-I then fetched the pinned sources by blob id and checked the line-cited facts that the bullets below rest on (function boundaries, the index updates, the barrier and selector lines, the reduction chain, the narrowing casts, the ADRS type bytes, and the cited Go lines). Nothing from any pinned tree was compiled or executed for this digest. Where a bullet reports a compiled, executed or simulated result, that result is the member's, as the member states it.
+Nothing from any pinned tree was compiled or executed for this refresh. Where a bullet reports a compiled, executed or simulated result, that result is the member's, as the member states it.
 
 ## Confirmed discrepancies
 
@@ -198,7 +198,7 @@ I then fetched the pinned sources by blob id and checked the line-cited facts th
 - **The pairwise-consistency test personalizes with a fixed curve.** The generic `fipsPCT` passes `bits2octets(P256(), hash)` whatever the curve, so on P-521 the nonce input is reduced modulo the P-256 order and returned as 32 bytes instead of 66, and neither `fipsPCT` nor `SignDeterministic` calls `uninstantiate`. The test still signs and verifies; the deviation is one of personalization and erasure [FND-125864].
 - **Signing intermediates stay in memory.** `signGeneric`, `inverse`, `randomPoint`, `GenerateKey` and `NewPrivateKey` never clear the P-521 nonce scalar, its inverse, the exponentiation table, the Montgomery-form product or the long-term key scalar on normal or error exits; the final signature scalar is public. The claim assumes a separate memory-disclosure primitive and treats stack-versus-heap placement as an escape-analysis question that was not compiled [FND-126624].
 
-In the pinned blobs I confirmed the lines these rest on: the three-statement `uninstantiate` body, the single `uninstantiate` call site in `Sign`, the `P256()` argument in `cast.go`, and one `clear` call each in `ecdsa.go` and `hmacdrbg.go` and none in `cast.go`.
+The pinned blobs contain the lines these rest on: the three-statement `uninstantiate` body, the single `uninstantiate` call site in `Sign`, the `P256()` argument in `cast.go`, and one `clear` call each in `ecdsa.go` and `hmacdrbg.go` and none in `cast.go`.
 
 ## Verified invariants
 
@@ -222,7 +222,7 @@ Each invariant holds only under the assumptions stated in its bullet.
 - **Source is straight-line.** `fiat_p521_from_bytes` in `p521_32.c` is 180 assignments with each input byte read once at a constant index, constant shift counts, and no branch, loop, ternary or value-dependent index [GRV-064360]. In Clang 22.1.8 Thumb-1 and ARMv8-M baseline output it has no branch instruction at `-O0` to `-Oz` once sanitizer checks are off, and its register-indexed byte loads use constant offsets 32 to 65 [GRV-064422]. The 18-step borrow-and-carry reduction in `to_bytes` of `p521_64.c` is a fixed serial sequence whose operation count does not vary with input; no cycle count was measured [GRV-064355].
 - **Equivalent source, identical code.** Merging the four duplicated doubled-limb pairs of `carry_square` in `p521_64.c` gives assembly identical to the original on GCC 14.2.0 x86-64 and Clang 22.1.8 on x86-64 and aarch64 at `-O1` to `-Os`, with equal frames and spill counts [GRV-064499]. Every function is `static`, so each translation unit that includes the file gets its own copy: two C++20 units linked cleanly on arm64, returned distinct function pointers to byte-identical bodies and added 1,644 bytes of text at `-O2` [GRV-065048], [GRV-064912].
 - **Inlining `carry_square` has no uniform effect.** At x86-64 `-O2`, forcing `fiat_p521_carry_square` of `p521_32.c` inline changed paired-round median time by -3.53% under GCC 16.2.0 and +13.98% under Clang 22.1.8 over 40 paired rounds. Instruction-cache misses were not measured and arm64 was cross-compiled only [GRV-064729].
-- **Limb bounds and canonical bytes.** For 66-byte inputs whose top byte is 0 or 1, `from_bytes` in `p521_32.c` writes tight 19-limb bounds (p itself is representable as all-maximal limbs), `add` takes two tight elements and returns a loose one, and `to_bytes` conditionally subtracts p and emits canonical bytes with top byte 0 or 1 [GRV-087262]. A value at or above p left by `fiat_p521_carry` (limb 2 up to 2^28 or 2^58) still satisfies the tight bounds and the congruence modulo p; canonical reduction happens only in `to_bytes` [GRV-096342].
+- **Limb bounds and canonical bytes.** For 66-byte inputs whose top byte is 0 or 1, `from_bytes` in `p521_32.c` writes tight 19-limb bounds (p itself is representable as all-maximal limbs), `add` takes two tight elements and returns a loose one, and `to_bytes` conditionally subtracts p and emits canonical bytes with top byte 0 or 1 [GRV-087262]. 
 - **The top byte is neither masked nor checked.** `from_bytes` is void straight-line code whose only contract is a top byte of 0 or 1. The 32-bit backend loads byte 65 unmasked into its `uint32_t` top limb, so the limb is non-tight from byte 65 = 2, and once the accumulator passes 2^32 (which it always does from 0x40) it drops 0 to 3 units of 2^526, which is 32 modulo p; the 64-bit backend never truncates but leaves its top limb unmasked. The one caller chain traced, in AWS-LC, passes only canonical bytes because its field-element setters reject values at or above p, and the WOTS+C library is not a caller. Confirmed by the member with a second exact simulator; it contradicts the bit-0-mask mechanism of a non-member record [GRV-090379].
 - **Carry headroom under the documented bounds.** One `fiat_p521_add` of two tight elements (three tight elements in all, the loose bound) is safe before `carry_mul` reduces; a fourth tight element wraps the `uint64_t` accumulators of `carry_mul` in `p521_32.c` at L985, before the L1039-1044 steps, while the standalone `fiat_p521_carry` tolerates fifteen tight elements. Clean-room interval evaluation with no C compiled [GRV-086108].
 - **Subtraction propagates no carry.** In both backends `fiat_p521_sub` computes each limb independently as a balance constant plus `arg1[i]` minus `arg2[i]`, with the balance constants summing to 2p, so tight inputs give limbs in [2^w - 2, 3*2^w - 2] with no unsigned wrap. The operands must be tight, as the signature requires [GRV-086109].
@@ -255,6 +255,7 @@ Each invariant holds only under the assumptions stated in its bullet.
 | [GRV-064250] | R4 | rejected, claim-survived | static reading, no build | boundaries only |
 | [GRV-064257] | R4 | accepted, other | exact arithmetic, nothing executed | invariants |
 | [GRV-064290] | R4 | rejected, claim-survived | static reading, no disassembly | boundaries only |
+| [GRV-096342] | R4 | rejected, claim-survived | static reading | boundaries only |
 | [GRV-064299] | R4 | accepted, claim-survived | cross-compiled, not executed | invariants |
 | [GRV-064328] | R4 | accepted, already-known | static reading, integer evaluation | invariants |
 | [GRV-064355] | R4 | accepted, claim-survived | static reading | invariants |
@@ -281,7 +282,7 @@ Each invariant holds only under the assumptions stated in its bullet.
 | [GRV-087262] | R4 | accepted, other | static reading | invariants |
 | [GRV-090379] | R4 | accepted, already-known | own simulator; caller sources read | invariants |
 | [GRV-092233] | R4 | accepted, claim-survived | static reading, nominal byte count | invariants |
-| [GRV-096342] | R4 | accepted, claim-survived | static reading | invariants |
+
 | [FND-112000] | R4 | accepted, low | static reading, clean-room model | discrepancies |
 | [FND-125864] | R4 | accepted, low | static reading | discrepancies |
 | [FND-126624] | R4 | accepted, low | static reading, arithmetic checks | discrepancies |
@@ -289,8 +290,8 @@ Each invariant holds only under the assumptions stated in its bullet.
 ### What the comparison shows
 
 - **Scope.** The declared target is the subject of one member only; 30 members concern the Fiat-Crypto files and four the Go library. No member of one group cites a member of another, so agreement across groups is not something the inputs can show.
-- **Revision.** Thirty-nine records were written at R4 and one, [GRV-106658], at R1. The reference-implementation blob it read carries the same blob id as the file at the R4 pin, so its conclusion carries over by identity rather than by assumption; I confirmed the blob id by fetching it. All Fiat-Crypto members read the same two blobs at the same commit.
-- **Decision.** [GRV-064250] and [GRV-064290] are disputed and rejected. Each asserted that the value barrier prevents a selector-dependent branch; the accepted records [GRV-064328] and [GRV-064504] show why that inference fails, since the selector and the mask are formed before the barrier. Nothing in the invariants relies on either rejected record.
+- **Revision.** Thirty-nine records were written at R4 and one, [GRV-106658], at R1. The reference-implementation blob it read carries the same blob id as the file at the R4 pin, so its conclusion carries over by identity rather than by assumption; the blob id matches across the baselines. All Fiat-Crypto members read the same two blobs at the same commit.
+- **Decision.** [GRV-064250] and [GRV-064290] are disputed and rejected. Each asserted that the value barrier prevents a selector-dependent branch; the accepted records [GRV-064328] and [GRV-064504] show why that inference fails, since the selector and the mask are formed before the barrier. [GRV-096342] is disputed and rejected as well: its claim was that a value at or above p left by `fiat_p521_carry` still satisfies the tight bounds and that canonical reduction happens only in `to_bytes`. Nothing in the invariants relies on any of the three rejected records.
 - **Correction records.** Three accepted holds ([GRV-064328], [GRV-064504], [GRV-064591]) confirm a concern about an earlier null-result and defer to a finding filed outside this shard. Their hold means that no new finding is needed, not that the concern is wrong.
 - **Verified checks against reported attempts.** Thirteen accepted holds compiled, interpreted or executed pinned or stand-in code: [GRV-107286], [GRV-107192], [GRV-107264], [GRV-064230], [GRV-064299], [GRV-064413], [GRV-064422], [GRV-064499], [GRV-064729], [GRV-064944], [GRV-065048], [GRV-065296], [GRV-076485]. Seven modelled with exact arithmetic or a simulator and compiled nothing: [GRV-064257], [GRV-064454], [GRV-064861], [GRV-070494], [GRV-086108], [GRV-086109], [GRV-090379]. The other fifteen are static readings or surveys. The zero-branch results ([GRV-064944], [GRV-065296], [GRV-082992]) and the source-order result ([GRV-064504], [GRV-064328]) do not conflict: the first are bounded to the compilers and targets tested, and the second is what the C source permits.
 - **Labels that do not match the blob.** [GRV-092233] names `fiat_p521_carry_mul` for `p521_64.c` L1301-1441; in the pinned blob that function begins at L185 and the range lies inside `fiat_p521_from_bytes` (L1300-1592), whose local count other members give as 141. [GRV-087262] pins `fiat_p521_add` at `p521_32.c` L1843-2115; in the blob the function begins at L1849 and ends before L1916. Neither conclusion depends on the label.
@@ -298,7 +299,7 @@ Each invariant holds only under the assumptions stated in its bullet.
 
 ## Unverified boundaries
 
-- **Rejected members.** [GRV-064250] argued that a barrier placed inside each call keeps loop unswitching from becoming a data-dependent branch, and [GRV-064290] argued that link-time optimization can change only where the barrier sits. Both are excluded from the invariants above; the first depends on the barrier fencing mask formation and the second on the same premise.
+- **Rejected members.** [GRV-064250] argued that a barrier placed inside each call keeps loop unswitching from becoming a data-dependent branch, and [GRV-064290] argued that link-time optimization can change only where the barrier sits. [GRV-096342] held that a value at or above p left by `fiat_p521_carry` remains within the tight bounds with canonical reduction only in `to_bytes`; it is now rejected and its sentence is removed from the invariants above. The other two are excluded for dependence on the barrier fencing mask formation.
 - **Compiler and target coverage.** MSVC release output, Clang profile-guided output, AArch64 profile-guided output, GCC for Thumb targets and the Cortex-M stack frame of any Fiat-Crypto function are unmeasured [GRV-065296], [GRV-082992], [GRV-092233]. No member ran code on 32-bit hardware or measured an instruction-cache miss [GRV-064299], [GRV-064413], [GRV-064729].
 - **Barrier scope.** The barrier experiments covered the carry helpers, the field carry, `cmovznz` and `to_bytes`; `carry_mul` and `carry_square` were not referenced by the wrappers and so did not remain in the objects [GRV-076485]. Under a compiler that is neither GCC nor Clang, or with `FIAT_P521_NO_ASM`, the barrier macro is the identity [GRV-064912], [GRV-064944].
 - **Callers and ports outside the pins.** Whether a caller catches an `AssertionError` from reference signing and keeps its traceback [GRV-106658]; whether every C or Rust port zeroes its unused ADRS words and keeps the index-width disjunct of the leaf selector [GRV-107192], [GRV-107246]; whether a port gates its index-1 leaf test on the unbalanced shape [GRV-107264]; whether a caller passes a top byte of 2 or more, a loose operand to `fiat_p521_sub`, or more than three tight elements to `carry_mul` [GRV-090379], [GRV-087262], [GRV-086109], [GRV-086108]. The caller chain traced in AWS-LC does not itself re-check the top byte and relies on rejection one layer up, and one gate helper it relies on was read at the pinned commit but lies outside the pin's verified path list [GRV-090379].
