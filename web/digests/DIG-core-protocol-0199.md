@@ -38,11 +38,11 @@ links:
   target: COD-ext-libsecp521r1-field-safegcd
 cross_stratum_refs: []
 follow_ups: []
-inputs_merkle_root: 95416d31eb1623152a2d815c0d67d07fefeb0ec54b0938fbd499ab75cd77095b
+inputs_merkle_root: 1c597a210b5c7e1def4a7186100db701d58f0dba6aeae1a61b23d9adb6d3700b
 records:
 - id: FND-178500
   sha256: c8b50a27e6c5dda78b0feeaa79d2ef32800fb6273f196815f09b700ea6066260
-  state: in-review
+  state: maintainer-decision
   severity: informational
 - id: FND-178523
   sha256: caf53c1727e8ed743955fe3fbae8734790dad3645df55e48854bfa159bade69b
@@ -171,7 +171,7 @@ records:
 This digest summarises the 40 member records assigned to this task on [COD-ext-libsecp521r1-field-safegcd] at baseline `R4` (`PIN-EXT-ext-libsecp521r1`, libsecp521r1 commit `5576d1da`). 38 are `GRV-*` null results and 2 are `FND-*` findings. 33 were created on 2026-12-20, 5 on 2026-12-21, and the two findings on 2026-12-22.
 
 - In the digest inputs 37 `GRV-*` records are accepted. One, [GRV-092029], is rejected. It is listed apart under "Unverified boundaries" and its claims are not counted below.
-- The two findings, [FND-178500] and [FND-178523], are `in-review` with severity informational in the digest inputs. On 2026-12-22 the MCP `get` tool returned `maintainer-decision` for [FND-178500] and `in-review` for [FND-178523], both with severity informational. Neither is accepted.
+- In the digest inputs [FND-178500] is `maintainer-decision` and [FND-178523] is `in-review`, both with severity informational. On 2026-12-22 the MCP `get` tool returned the same states. Neither is accepted.
 - The MCP `get` tool returns the state `null-result` for every `GRV-*` member, so the split between accepted and rejected comes from the input tuples.
 - Reason codes of the 38 `GRV-*` records: 31 are `claim-survived` (the rejected record among them), 4 are `already-known` ([GRV-091488], [GRV-091519], [GRV-091670] and [GRV-091814]), 1 is `wrong-assumption` ([GRV-091502]) and 2 are `other` ([GRV-091962] and [GRV-091979]).
 - One record, [GRV-091505], reports a safety stop in its agent block: a second model declined to run its crosscheck, a fallback reviewer read the claims instead, and the author checked them at the source. No other member reports one.
@@ -253,7 +253,7 @@ This digest summarises the 40 member records assigned to this task on [COD-ext-l
 - Rejected record: [GRV-092029] traces the 9x58 `p521_fe_impl_normalizes_to_zero` (lines 139-157) by hand on the uniform limb forms of 2p and 3p and reports a return of 1 through the all-mask test at line 156, with a model over `k*p` for k = 0..63. Its digest input state is rejected, and the MCP `get` reply groups it as `disputed`. This digest does not count its claims as verified.
 - Iteration counts as written. A follow-up question in [GRV-091504] writes `P521_MODINV64_CT_ITERS = 43` rounds of 59 divsteps. [GRV-091510] gives `P521_MODINV64_CT_ITERS` as 22; [GRV-091643], [GRV-091689] and [GRV-091763] give 22 rounds of 59 divsteps (1,298); and [GRV-091698] and [GRV-091968] give 43 as the 32-bit `P521_MODINV32_CT_ITERS` (1,290 divsteps). The figure in [GRV-091504] sits in a follow-up, not in its verified claim; all figures are kept as written.
 - Findings not accepted: [FND-178500] and [FND-178523]. Both are filed as `finding_type: discrepancy`, both claim no severity above informational, and both say they record a verified boundary. Their claims are not counted as verified here; the states and severities are those the MCP `get` tool returned on 2026-12-22.
-  - [FND-178500] (state `maintainer-decision`, `in-review` in the digest inputs; severity informational) states that `test_wycheproof_ecdsa` in `p521/src/test_verify.c` (lines 70-108) loops over every entry of the vector table that the file header counts as 542 Wycheproof SHA-512 P-521 ECDSA vectors. It parses each public key as exactly 133 bytes, checks that the unnormalized high-s signature does not verify, then verifies the normalized signature and compares the result with the vector's valid flag. Of its five reviews on main, two are `valid`, two `out-of-scope` and one `trivial`.
+  - [FND-178500] (state `maintainer-decision` in the digest inputs; severity informational) states that `test_wycheproof_ecdsa` in `p521/src/test_verify.c` (lines 70-108) loops over every entry of the vector table that the file header counts as 542 Wycheproof SHA-512 P-521 ECDSA vectors. It parses each public key as exactly 133 bytes, checks that the unnormalized high-s signature does not verify, then verifies the normalized signature and compares the result with the vector's valid flag. Of its five reviews on main, two are `valid`, two `out-of-scope` and one `trivial`.
   - [FND-178523] (state `in-review`; severity informational) states that the constant-time `p521_fe_impl_inv` in both backends (`field_21x25_impl.h` lines 369-378 with a signed30 temporary, `field_9x58_impl.h` lines 406-415 with a signed62 temporary) clears the temporary `s` and `tmp` with no early return, and that a zero input takes the same path. The variable-time `inv_var` versions are outside its question. Of its five reviews on main, one is `valid` and four are `trivial`. The `evidence` field of [FND-178523] carries the same text as that of [FND-178500], which mentions the 133-byte public-key parse and not the inverse temporaries.
 - `VERIFY`-only checks and release-build preconditions:
   - [GRV-091469], [GRV-091502] and [GRV-091670] concern code compiled or used only in `VERIFY` builds.
@@ -280,3 +280,5 @@ This digest summarises the 40 member records assigned to this task on [COD-ext-l
 ## Method
 
 Every member record was read in full from the project's main branch. For each one the `sha256` was recomputed as path, sorted front matter as JSON, and body, and all 40 matched the task's input tuples; the `inputs_merkle_root` over the sorted `(id, sha256, state, severity)` tuples matched as well. The record states come from those tuples; the current state and severity of the two findings, and the reviews filed for them on main, were read on 2026-12-22. This digest adds no analysis of its own: each statement restates a member record. No upstream or contributor code was run. A subagent read the input records and drafted this digest; a second subagent that had not written it compared every statement with its member record, and its three objections were applied.
+
+For this refresh, I again read every current member file and recomputed all 40 content hashes using top-level-sorted front-matter JSON and the exact body. Every hash matched. The sorted assigned tuples reproduced `1c597a210b5c7e1def4a7186100db701d58f0dba6aeae1a61b23d9adb6d3700b`; the only changed tuple was FND-178500's state from `in-review` to `maintainer-decision`. I retained the existing synthesis and original authorship metadata after checking each unchanged member revision. `glm-5.3` through the TFF gateway independently audited the 40 tuples, state prose, rejected-record boundary and preserved metadata, and returned VALID with no objection. No contributor code was executed.
